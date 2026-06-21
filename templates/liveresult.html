@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title> Text Prediction Page </title>
+        <meta charset="utf-8">
+        <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+        <!-- Google Web Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+        <!-- Icon Font Stylesheet -->
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+        
+        <!-- Customized Bootstrap Stylesheet -->
+        <link href="../static/css/bootstrap.min.css" rel="stylesheet">
+
+        <!-- Template Stylesheet -->
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <!-- CSS Style Start -->
+        <style>
+            * { box-sizing: border-box; }
+
+            body {
+                font-family: 'Poppins', sans-serif;
+                background: linear-gradient(135deg, #74ebd5 0%, #acb6e5 100%);
+                min-height: 100vh;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* ── Page wrapper ── */
+            .page-wrap {
+                max-width: 860px;
+                margin: 40px auto 60px;
+                padding: 0 16px;
+            }
+
+            /* ── Card ── */
+            .card-result {
+                background: #fff;
+                border-radius: 16px;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+                overflow: hidden;
+            }
+
+            /* ── Card header stripe ── */
+            .card-header-stripe {
+                background: linear-gradient(to right, #6a11cb, #2575fc);
+                padding: 28px 36px 24px;
+                color: #fff;
+            }
+            .card-header-stripe h2 {
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin: 0 0 4px;
+                color: #fff;
+            }
+            .card-header-stripe .subtitle {
+                font-size: 0.82rem;
+                opacity: 0.85;
+                margin: 0;
+            }
+
+            /* ── Card body ── */
+            .card-body-result { padding: 32px 36px; }
+
+            /* ── Section label ── */
+            .section-label {
+                font-size: 0.72rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                color: #888;
+                margin-bottom: 6px;
+            }
+
+            /* ── Input box ── */
+            .input-box {
+                background: #f4f6fb;
+                border: 1px solid #e3e8f0;
+                border-radius: 10px;
+                padding: 14px 18px;
+                font-size: 0.88rem;
+                color: #333;
+                word-break: break-all;
+                max-height: 120px;
+                overflow-y: auto;
+                margin-bottom: 28px;
+            }
+
+            /* ── Result verdict ── */
+            .verdict-row {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                padding: 20px 24px;
+                border-radius: 12px;
+                margin-bottom: 28px;
+            }
+            .verdict-row.legitimate {
+                background: #f0faf4;
+                border: 1.5px solid #2ecc71;
+            }
+            .verdict-row.fraudulent {
+                background: #fff5f5;
+                border: 1.5px solid #e74c3c;
+            }
+            .verdict-icon {
+                font-size: 2.2rem;
+                line-height: 1;
+            }
+            .verdict-label {
+                font-size: 1.5rem;
+                font-weight: 700;
+                margin: 0;
+            }
+            .verdict-row.legitimate .verdict-label { color: #1a9850; }
+            .verdict-row.fraudulent .verdict-label { color: #c0392b; }
+            .verdict-meta {
+                font-size: 0.8rem;
+                color: #777;
+                margin: 2px 0 0;
+            }
+
+            /* ── Divider ── */
+            .divider { border: none; border-top: 1px solid #eef0f5; margin: 24px 0; }
+
+            /* ── Suggestion box ── */
+            .suggestion-box {
+                border-radius: 10px;
+                padding: 16px 20px;
+                font-size: 0.88rem;
+                margin-bottom: 28px;
+            }
+            .suggestion-box.legitimate {
+                background: #f0faf4;
+                border-left: 4px solid #2ecc71;
+                color: #1a5c33;
+            }
+            .suggestion-box.fraudulent {
+                background: #fff5f5;
+                border-left: 4px solid #e74c3c;
+                color: #7b1f1f;
+            }
+
+            /* ── Fraud indicators ── */
+            .indicator-grid {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-top: 10px;
+            }
+            .indicator-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: #fff2f2;
+                border: 1px solid #f5c6c6;
+                color: #c0392b;
+                border-radius: 20px;
+                padding: 5px 14px;
+                font-size: 0.8rem;
+                font-weight: 500;
+            }
+            .indicator-chip i { font-size: 0.75rem; }
+
+            /* ── Chart section ── */
+            .chart-wrap {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                margin-top: 28px;
+            }
+            .chart-wrap canvas { max-width: 220px; max-height: 220px; }
+            .chart-label {
+                font-size: 0.82rem;
+                color: #888;
+                margin-top: 8px;
+                text-align: center;
+            }
+
+            /* ── Action buttons ── */
+            .action-row {
+                display: flex;
+                gap: 12px;
+                margin-top: 32px;
+                flex-wrap: wrap;
+            }
+            .btn-download {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 11px 22px;
+                font-size: 0.88rem;
+                font-weight: 600;
+                background: linear-gradient(to right, #6a11cb, #2575fc);
+                color: #fff;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: opacity 0.2s;
+                text-decoration: none;
+            }
+            .btn-download:hover { opacity: 0.88; color: #fff; }
+            .btn-back {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 11px 22px;
+                font-size: 0.88rem;
+                font-weight: 600;
+                background: #f4f6fb;
+                color: #444;
+                border: 1.5px solid #dde1ea;
+                border-radius: 8px;
+                cursor: pointer;
+                transition: background 0.2s;
+                text-decoration: none;
+            }
+            .btn-back:hover { background: #e8ecf5; color: #333; }
+
+            .no-print {}
+
+            /* ── Print / PDF styles ── */
+            @media print {
+                @page { margin: 1.8cm 2cm; size: A4; }
+
+                body {
+                    background: #fff !important;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+                .nav-bar, .action-row { display: none !important; }
+                .page-wrap { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+                .card-result { box-shadow: none !important; border-radius: 0 !important; }
+                .card-header-stripe { border-radius: 0 !important; }
+                .input-box { max-height: none !important; overflow: visible !important; }
+                .chart-wrap canvas { max-width: 160px !important; max-height: 160px !important; }
+
+                /* Print footer */
+                .print-footer {
+                    display: block !important;
+                    margin-top: 24px;
+                    padding-top: 12px;
+                    border-top: 1px solid #ddd;
+                    font-size: 11px;
+                    color: #aaa;
+                    text-align: center;
+                }
+            }
+
+            .print-footer { display: none; }
+            .print-only   { display: none; }
+
+            @media print {
+                .print-only { display: block !important; }
+                #accuracyChart { display: none !important; }
+            }
+        </style>
+        <!-- CSS Style End -->
+    </head>
+
+    <body>
+        <!-- Navigation Bar Start -->
+        <div class="container-fluid nav-bar p-0">
+            <nav class="navbar navbar-expand-lg navbar-light bg-white px-4 px-lg-5 py-3 py-lg-0">
+                <a href="" class="navbar-brand p-0">
+                    <h1 class="display-6 text-secondary m-0"> IndeedChecker </h1>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                    <span class="fa fa-bars"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+                    <div class="navbar-nav ms-auto py-0">
+                        <a href="{{ url_for('index') }}" class="nav-item nav-link"> Home </a>
+                        <a href="{{ url_for('textprediction') }}" class="nav-item nav-link active"> Text Prediction </a>
+                        <a href="{{ url_for('performance') }}" class="nav-item nav-link"> Model Performance Analysis </a>
+                        <a href="{{ url_for('chart') }}" class="nav-item nav-link"> Exploratory Data Analysis </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        <!-- Navigation Bar End -->
+
+        <!-- Page Wrap Start -->
+        <div class="page-wrap">
+            <!-- Card Result Start -->
+            <div class="card-result" id="screen-content">
+                <!-- Header stripe -->
+                <div class="card-header-stripe">
+                    <h2><i class="fas fa-shield-alt me-2"></i>Prediction Result</h2>
+                    <p class="subtitle">Fake Job Post Detection System &nbsp;|&nbsp; Powered by Machine Learning</p>
+                </div>
+
+                <!-- Card Body Result Start -->
+                <div class="card-body-result">
+                    <!-- Input -->
+                    <div class="section-label">{{ input_label or 'Input' }}</div>
+                    <div class="input-box">{{ description }}</div>
+
+                    <!-- Verdict -->
+                    {% set is_legit = prediction_text == 'Legitimate' %}
+                    <div class="verdict-row {{ 'legitimate' if is_legit else 'fraudulent' }}">
+                        <div class="verdict-icon">{{ '✅' if is_legit else '🚨' }}</div>
+                        <div>
+                            <p class="verdict-label">{{ prediction_text }}</p>
+                            <p class="verdict-meta">
+                                Classifier: <strong>
+                                {% if classifier_name == 'MLP' %}MLP Neural Network
+                                {% elif classifier_name == 'PA' %}Passive Aggressive
+                                {% elif classifier_name == 'GB' %}Gradient Boosting
+                                {% else %}Logistic Regression
+                                {% endif %}
+                                </strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- Suggestion -->
+                    <div class="section-label"> Recommendation </div>
+                    <div class="suggestion-box {{ 'legitimate' if is_legit else 'fraudulent' }}">
+                        {% if is_legit %}
+                            <strong>This job post appears to be legitimate.</strong> Always verify the company independently before sharing personal information or attending interviews. Do not pay any fees to secure a job offer.
+                        {% else %}
+                            <strong>This job post shows signs of fraud.</strong> Do not share personal information, bank details, or pay any fees. Report this listing to Indeed and, if necessary, to the relevant authorities.
+                        {% endif %}
+                    </div>
+
+                    <!-- Fraud indicators -->
+                    {% if fraud_reasons and not is_legit %}
+                    <hr class="divider">
+                    <div class="section-label">Fraud Signals Detected</div>
+                    <div class="indicator-grid">
+                        {% set label_map = {
+                            'wire_transfer':                  ('Wire / Money Transfer Request',    'fa-money-bill-wave'),
+                            'crypto':                         ('Cryptocurrency Payment',            'fa-bitcoin'),
+                            'gift_cards':                     ('Gift Card Payment',                 'fa-gift'),
+                            'personal_info':                  ('Requests Personal Documents',       'fa-id-card'),
+                            'bank_details':                   ('Requests Bank Account Info',        'fa-university'),
+                            'upfront_fee_plus_sensitive_info':('Upfront Fee + Sensitive Info',      'fa-exclamation-triangle'),
+                            'no_interview_chat_app':          ('No Interview + Chat App Contact',   'fa-comment-slash'),
+                        } %}
+                        {% for r in fraud_reasons %}
+                            {% if r in label_map %}
+                                <span class="indicator-chip">
+                                    <i class="fas {{ label_map[r][1] }}"></i>
+                                    {{ label_map[r][0] }}
+                                </span>
+                            {% elif r.startswith('many_indicators') %}
+                                <span class="indicator-chip">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    Multiple Fraud Signals ({{ r.split('(')[1].rstrip(')') }} triggered)
+                                </span>
+                            {% else %}
+                                <span class="indicator-chip">
+                                    <i class="fas fa-flag"></i>
+                                    {{ r | replace('_', ' ') | title }}
+                                </span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <hr class="divider">
+
+                    <!-- Accuracy chart -->
+                    <div class="chart-wrap">
+                        <div class="section-label" style="text-align:center; width:100%;"> Classifier Accuracy </div>
+                        <!-- Canvas shown on screen; img shown in print (canvas doesn't print reliably) -->
+                        <canvas id="accuracyChart" class="no-print"></canvas>
+                        <img id="chart-print-img" src="" alt="Accuracy chart"
+                            style="display:none; width:200px; height:200px; margin:0 auto;"
+                            class="print-only">
+                        <p class="chart-label" id="accuracyLabel"></p>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="action-row no-print">
+                        <button class="btn-download" id="download-pdf">
+                            <i class="fas fa-file-pdf"></i> Download PDF Report
+                        </button>
+                        <a href="{{ url_for('textprediction') }}" class="btn-back">
+                            <i class="fas fa-paste"></i> Try Another Description
+                        </a>
+                    </div>
+
+                    <!-- Shown only in print/PDF -->
+                    <div class="print-footer">
+                        Fake Job Post Detection System &nbsp;|&nbsp; Generated {{ now if now else '' }} &nbsp;|&nbsp; For academic / research purposes only
+                    </div>
+                </div>
+                <!-- Card Body Result End -->
+            </div>
+            <!-- Card Result End -->
+        </div>
+        <!-- Page Wrap End -->
+
+        <!-- JavaScript Codes Start -->
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="../static/js/main.js"></script>
+
+        <script>
+        // Accuracy Chart
+        const accuracyMap = {
+            "MLP": {acc: 98.13, label: "MLP Neural Network"},
+            "PA":  {acc: 98.15, label: "Passive Aggressive"},
+            "GB":  {acc: 97.68, label: "Gradient Boosting"},
+            "LR":  {acc: 97.29, label: "Logistic Regression"},
+        };
+        const clfKey  = {{ classifier_name | tojson }};
+        const clfData = accuracyMap[clfKey] || { acc: 97.0, label: clfKey };
+        const acc     = clfData.acc;
+        const err     = parseFloat((100 - acc).toFixed(2));
+
+        const chart = new Chart(document.getElementById('accuracyChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Accuracy', 'Error'],
+                datasets: [{
+                    data: [acc, err],
+                    backgroundColor: ['#2ecc71', '#e74c3c'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                cutout: '65%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: 'Poppins', size: 12 } } }
+                },
+                animation: { duration: 600 }
+            }
+        });
+        document.getElementById('accuracyLabel').textContent =
+            clfData.label + ' — ' + acc + '% accuracy on test set';
+
+        // ── PDF: use browser print dialog (instant, no library needed) ──────────────
+        document.getElementById('download-pdf').addEventListener('click', function () {
+            // Convert chart canvas to a static <img> so it prints correctly
+            const canvas   = document.getElementById('accuracyChart');
+            const chartImg = document.getElementById('chart-print-img');
+            chartImg.src   = canvas.toDataURL('image/png');
+
+            window.print();
+        });
+        </script>
+        <!-- JavaScript Codes End -->
+    </body>
+</html>

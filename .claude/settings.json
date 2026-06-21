@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/Users/user/.venvs/ai-security/bin/python -c ' *)",
+      "Bash(pkill -f \"undetected_chromedriver\\\\|chromedriver\")",
+      "Bash(awk '{print $2, $11, $12}')",
+      "Bash(/Users/user/.venvs/ai-security/bin/pip freeze *)",
+      "Bash(/Users/user/.venvs/ai-security/bin/python --version)"
+    ]
+  }
+}

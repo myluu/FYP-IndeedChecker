@@ -1,0 +1,35 @@
+/* ── Shared navbar overrides ── */
+.navbar {
+    border-bottom: 1px solid #e8ecf0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.navbar-brand-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #003A66 !important;
+    letter-spacing: -0.3px;
+    text-decoration: none;
+}
+
+.navbar-brand-text:hover {
+    color: #2575fc !important;
+}
+
+.navbar .nav-link {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #444 !important;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 6px;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    color: #2575fc !important;
+    background: #f0f4ff;
+}
